@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Completar Perfil - EduOnline</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1>Completar Perfil</h1>
+            <p>Por favor ingresa tus datos académicos</p>
+
+            <form action="{{ url_for('guardar_documento') }}" method="POST">
+                <label for="nombre">Nombre completo</label>
+                <input type="text" id="nombre" name="nombre" required>
+
+                <label for="tipo">Tipo de documento</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="CC">CC</option>
+                    <option value="TI">TI</option>
+                    <option value="CE">CE</option>
+                </select>
+
+                <label for="numero">Número de documento</label>
+                <input type="text" id="numero" name="numero" required>
+
+                <button type="submit">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

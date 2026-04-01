@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>EduOnline</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="overlay">
+
+        {% if user and documento %}
+        <!-- VISTA DESPUÉS DEL LOGIN -->
+        <div class="card">
+            <h1>Bienvenido a EduOnline</h1>
+            <p class="subtitle">Plataforma Académica Virtual</p>
+
+            <h2>{{ user.name }}</h2>
+            <p><strong>Correo:</strong> {{ user.email }}</p>
+            <p><strong>Tipo documento:</strong> {{ documento.tipo }}</p>
+            <p><strong>Número documento:</strong> {{ documento.numero }}</p>
+
+            <a href="/logout" class="btn">Cerrar sesión</a>
+        </div>
+
+        {% else %}
+        <!-- VISTA INICIAL -->
+        <div class="card">
+            <h1>EduOnline</h1>
+            <p class="subtitle">Plataforma Académica Virtual</p>
+            <p>
+                Accede a tus cursos, calificaciones, materiales de estudio
+                y recursos académicos en un solo lugar.
+            </p>
+
+            <a href="/login" class="btn">Iniciar sesión</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
