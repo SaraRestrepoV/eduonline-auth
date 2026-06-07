@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote
 import requests
 from flask import Flask, session, redirect, request, render_template
 from dotenv import load_dotenv
@@ -7,8 +8,11 @@ from authlib.integrations.flask_client import OAuth
 load_dotenv()
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "eduonline_super_secret_key_123"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "")
 app.config["SESSION_PERMANENT"] = False
+
+app_base_url = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+auth0_callback_url = os.getenv("AUTH0_CALLBACK_URL", f"{app_base_url}/callback")
 
 oauth = OAuth(app)
 
@@ -43,7 +47,7 @@ def home():
 @app.route("/login")
 def login():
     return auth0.authorize_redirect(
-        redirect_uri="http://127.0.0.1:5000/callback"
+        redirect_uri=auth0_callback_url
     )
 
 
@@ -53,12 +57,13 @@ def login():
 @app.route("/callback")
 def callback():
     token = auth0.authorize_access_token()
+    userinfo = token.get("userinfo")
+    if not userinfo:
+        resp = auth0.get("userinfo", token=token)
+        resp.raise_for_status()
+        userinfo = resp.json()
 
-    print("TOKEN USERINFO:", token.get("userinfo"))
-
-    session["user"] = token["userinfo"]
-
-    print("SESSION AFTER CALLBACK:", session.get("user"))
+    session["user"] = userinfo
 
     return redirect("/documento")
 
@@ -80,10 +85,7 @@ def documento():
 # =========================
 @app.route("/guardar_documento", methods=["POST"])
 def guardar_documento():
-    print("ENTRÓ A GUARDAR")
-
     user = session.get("user")
-    print("USER:", user)
 
     if user is None:
         return redirect("/login")
@@ -91,8 +93,6 @@ def guardar_documento():
     nombre = request.form["nombre"]
     tipo = request.form["tipo"]
     numero = request.form["numero"]
-
-    print(nombre, tipo, numero)
 
     # Guardar en sesión local
     session["documento"] = {
@@ -114,7 +114,6 @@ def guardar_documento():
     )
 
     token_json = token_response.json()
-    print("TOKEN RESPONSE:", token_json)
 
     access_token = token_json.get("access_token")
 
@@ -151,9 +150,9 @@ def logout():
     return redirect(
         f"https://{os.getenv('AUTH0_DOMAIN')}/v2/logout?"
         f"client_id={os.getenv('AUTH0_CLIENT_ID')}&"
-        f"returnTo=http://127.0.0.1:5000"
+        f"returnTo={quote(app_base_url, safe='')}"
     )
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=int(os.getenv("PORT", "5000")))
